@@ -4,23 +4,29 @@ import { uploadFile, type UploadResponse } from './uploader'
 import './upload.css'
 
 export interface UploadProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'onError' | 'onProgress'> {
-  /** 上传地址（必填） */
+  /** 上传地址 */
   action: string
-  /** 是否多选，默认 false */
+  /** 是否多选 */
   multiple?: boolean
   /** 接受的文件类型，如 image/* */
   accept?: string
-  /** 表单字段名，默认 'file' */
+  /** 表单字段名 */
   fieldName?: string
   /** 附加表单字段 */
   data?: Record<string, string | Blob>
+  /** 请求头 */
   headers?: Record<string, string>
+  /** 是否跨域携带 cookie */
   withCredentials?: boolean
+  /** 禁用 */
   disabled?: boolean
   /** 自定义触发区内容 */
   children?: React.ReactNode
+  /** 单个文件上传成功的回调 */
   onSuccess?: (file: File, res: UploadResponse) => void
+  /** 单个文件上传失败的回调 */
   onError?: (file: File, err: unknown) => void
+  /** 单个文件上传进度回调 */
   onProgress?: (file: File, percent: number) => void
 }
 
@@ -41,12 +47,12 @@ export const Upload = React.forwardRef<HTMLDivElement, UploadProps>(
   (
     {
       action,
-      multiple,
+      multiple = false,
       accept,
       fieldName = 'file',
       data,
       headers,
-      withCredentials,
+      withCredentials = false,
       disabled,
       children,
       className,

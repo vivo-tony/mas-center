@@ -5,16 +5,20 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "build": "pnpm -r --filter \"./packages/*\" build",
+    "build": "pnpm -r --filter \"./packages/*\" build && pnpm docs:gen",
+    "test": "pnpm -r --filter \"./packages/*\" test",
     "dev:button": "pnpm --filter @mas/components-button dev",
     "dev:components-all": "pnpm --filter @mas/components-all dev",
     "dev:docs": "pnpm --filter docs dev",
+    "docs:gen": "node scripts/gen-docs.mjs",
+    "docs:build": "pnpm docs:gen && pnpm --filter docs build",
+    "cdn": "pnpm build && node scripts/gen-cdn.mjs",
+    "docs:clean": "rm -rf docs/.dumi/tmp docs/.dumi/tmp-production docs/node_modules/.cache",
     "new": "node scripts/create-package.mjs",
-    "version": "node scripts/version.mjs",
-    "release": "pnpm build && pnpm -r --filter \"./packages/*\" publish",
+    "release": "pnpm build && node scripts/release.mjs",
     "clean": "pnpm -r exec rm -rf dist"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "typescript": "catalog:"
   }
 }

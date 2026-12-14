@@ -40,12 +40,16 @@ for (const [rel, content] of Object.entries(componentFiles())) {
 }
 
 // 生成 dumi 文档页骨架（demo 单一来源：直接指向组件的就地 demo.tsx）
-const docFile = resolve(root, 'docs/docs/components', kebab, 'index.md')
+// 注意：必须是 docs/docs/components/<kebab>.md 这种「一层目录」的扁平结构。
+// 若写成 components/<kebab>/index.md，dumi(>=2.2) 的二级导航约定会把每个组件
+// 当成独立的一级+二级导航，导致侧边栏里一次只能看到一个组件。
+const docFile = resolve(root, 'docs/docs/components', `${kebab}.md`)
 mkdirSync(dirname(docFile), { recursive: true })
 writeFileSync(docFile, docIndexFile())
 
 console.log(`✅ 已生成 packages/${dirName}`)
 console.log(`   pnpm --filter ${pkgName} dev   # 就地调试页`)
+console.log('   写好 Props 的 JSDoc 后 pnpm docs:gen 刷新文档 API 表格')
 console.log('   记得在 packages/components-all/src/index.ts 加一行：')
 console.log(`     export * from '${pkgName}'`)
 
@@ -66,14 +70,16 @@ group:
 
 ## 代码演示
 
-<code src="../../../../packages/components-${kebab}/src/demo.tsx"></code>
+<code src="../../../packages/components-${kebab}/src/demo.tsx"></code>
 
 ## API
 
-<!-- TODO: 补充属性说明 -->
+<!-- docgen:api start -->
+<!-- 本段由 scripts/gen-docs.mjs 自动生成，请勿手改；改源码里的 JSDoc / 类型 / 默认值即可 -->
 
-| 属性 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
+_（在 \`src/${pascal}.tsx\` 的 \`${pascal}Props\` 里补成员和 JSDoc，然后跑 \`pnpm docs:gen\`）_
+
+<!-- docgen:api end -->
 `
 }
 
@@ -94,19 +100,19 @@ function componentFiles() {
         },
         sideEffects: ['**/*.css'],
         files: ['dist'],
-        scripts: { build: 'vite build', dev: 'vite --config vite.demo.config.ts' },
+        scripts: { build: 'vite build && vite build --config vite.umd.config.ts', dev: 'vite --config vite.demo.config.ts' },
         dependencies: { '@mas/shared': 'workspace:*' },
         peerDependencies: { react: '>=18', 'react-dom': '>=18' },
         publishConfig: { access: 'restricted' },
         devDependencies: {
-          '@types/react': '^18.3.12',
-          '@types/react-dom': '^18.3.1',
-          '@vitejs/plugin-react': '^4.3.4',
-          react: '^18.3.1',
-          'react-dom': '^18.3.1',
-          typescript: '^5.6.3',
-          vite: '^6.0.7',
-          'vite-plugin-dts': '^4.3.0',
+          '@types/react': 'catalog:',
+          '@types/react-dom': 'catalog:',
+          '@vitejs/plugin-react': 'catalog:',
+          react: 'catalog:',
+          'react-dom': 'catalog:',
+          typescript: 'catalog:',
+          vite: 'catalog:',
+          'vite-plugin-dts': 'catalog:',
         },
       },
       null,
@@ -138,6 +144,33 @@ export default defineConfig({
   },
 })
 `,
+    'vite.umd.config.ts': `import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// UMD 构建：产出 dist/index.umd.js，暴露 window.Mas${pascal}，供 CDN <script> 引入。
+// - React/ReactDOM 走 external + globals（宿主先用 <script> 引入 react.umd.js / react-dom.umd.js）
+// - @mas/shared 打进包（通过 node_modules 解析，需 shared 已构建）
+// - classic runtime 编译 JSX，避免 automatic runtime 的 react/jsx-runtime 全局映射问题
+export default defineConfig({
+  plugins: [react({ jsxRuntime: 'classic' })],
+  build: {
+    lib: {
+      entry: 'src/index.ts',
+      name: 'Mas${pascal}',
+      formats: ['umd'],
+      fileName: () => 'index.umd.js',
+      cssFileName: 'style',
+    },
+    rollupOptions: {
+      external: ['react', 'react-dom'],
+      output: { globals: { react: 'React', 'react-dom': 'ReactDOM' } },
+    },
+    cssCodeSplit: false,
+    sourcemap: true,
+    emptyOutDir: false,
+  },
+})
+`,
     'vite.demo.config.ts': `import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -153,6 +186,8 @@ export default defineConfig({
 import { cx } from '@mas/shared'
 import './${kebab}.css'
 
+// 每个成员的 JSDoc（/** 说明 */）会自动同步成 dumi 文档 API 表格的「说明」列，
+// 解构默认值（x = 'y'）会成为「默认值」列 —— 见 scripts/gen-docs.mjs
 export interface ${pascal}Props extends React.HTMLAttributes<HTMLDivElement> {}
 
 export const ${pascal} = React.forwardRef<HTMLDivElement, ${pascal}Props>(
@@ -162,7 +197,9 @@ export const ${pascal} = React.forwardRef<HTMLDivElement, ${pascal}Props>(
 )
 ${pascal}.displayName = '${pascal}'
 `,
-    [`src/${kebab}.css`]: `.mas-${kebab} {
+    [`src/${kebab}.css`]: `@import '@mas/shared/tokens.css';
+
+.mas-${kebab} {
   /* 样式约定：只写 var(--mas-*)，禁止硬编码色值/尺寸 */
   color: var(--mas-color-text);
 }
@@ -191,8 +228,6 @@ export default function ${pascal}Demo() {
     'dev/main.tsx': `/// <reference types="vite/client" />
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-// 就地调试时直连地基源码的 token 变量（否则 var(--mas-*) 未定义）
-import '../../shared/src/tokens.css'
 
 const demos = import.meta.glob('../src/**/demo.tsx', { eager: true })
 

@@ -1,0 +1,6 @@
+@import '@mas/shared/tokens.css';
+
+.mas-analyze {
+  /* 样式约定：只写 var(--mas-*)，禁止硬编码色值/尺寸 */
+  color: var(--mas-color-text);
+}

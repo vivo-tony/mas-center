@@ -26,10 +26,9 @@ import '@mas/components-all/style.css'   // 聚合样式（含 token）
 export default () => <Button variant="primary">Hello MAS</Button>
 ```
 
-按需引入时，额外引一次 token：
+按需引入时，组件样式包已包含所需 token：
 
-```tsx
+```tsx | pure
 import { Button } from '@mas/components-button'
 import '@mas/components-button/style.css'
-import '@mas/shared/tokens.css'
 ```

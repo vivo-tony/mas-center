@@ -1,10 +1,11 @@
 /** 无 React 依赖的核心上传方法 —— 供 SDK 版（@mas/components-upload/sdk）单独引入 */
 
 export interface UploadFileInput {
+  /** 要上传的文件 */
   file: File | Blob
   /** 文件名（Blob 无 name 时必填） */
   filename?: string
-  /** 表单字段名，默认 'file' */
+  /** 表单字段名 */
   fieldName?: string
   /** 附加表单字段 */
   data?: Record<string, string | Blob>
@@ -13,11 +14,13 @@ export interface UploadFileInput {
 export interface UploadOptions {
   /** 上传地址 */
   action: string
-  /** HTTP 方法，默认 POST */
+  /** HTTP 方法 */
   method?: 'POST' | 'PUT'
+  /** 请求头 */
   headers?: Record<string, string>
+  /** 是否跨域携带 cookie */
   withCredentials?: boolean
-  /** 超时毫秒，默认 0 = 不限 */
+  /** 超时毫秒，0 表示不限 */
   timeout?: number
   /** 进度回调（0-100） */
   onProgress?: (percent: number) => void

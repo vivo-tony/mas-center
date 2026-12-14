@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../../myEditor/src",
+    "outDir": "dist"
+  },
+  "include": ["../../myEditor/src"]
+}

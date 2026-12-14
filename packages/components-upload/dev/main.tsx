@@ -1,8 +1,6 @@
 /// <reference types="vite/client" />
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-// 就地调试时直连地基源码的 token 变量（否则 var(--mas-*) 未定义）
-import '../../shared/src/tokens.css'
 
 const demos = import.meta.glob('../src/**/demo.tsx', { eager: true })
 

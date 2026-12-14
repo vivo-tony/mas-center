@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mas-editor CDN demo</title>
+    <link rel="stylesheet" href="./dist/style.css" />
+  </head>
+  <body>
+    <div style="max-width: 720px; margin: 40px auto">
+      <h1 style="font-family: system-ui, sans-serif">mas-editor CDN demo（自包含单文件）</h1>
+      <p style="font-family: system-ui, sans-serif; color: #57606a">
+        本页只引入了一个 <code>dist/index.iife.js</code>，宿主没有任何 React 全局，直接用
+        <code>MasEditor.render()</code> 挂载。
+      </p>
+      <div id="app"></div>
+      <h3 style="font-family: system-ui, sans-serif; margin-top: 24px">onChange 输出</h3>
+      <pre id="output" style="background: #f6f8fa; padding: 12px; border-radius: 8px; overflow: auto"></pre>
+    </div>
+
+    <script src="./dist/index.iife.js"></script>
+    <script>
+      MasEditor.render(document.getElementById('app'), {
+        value: '<p>这是 <strong>CDN 自包含</strong>单文件 demo，宿主没有 React 也能直接用。</p>',
+        placeholder: '输入内容...',
+        onChange: function (html) {
+          document.getElementById('output').textContent = html
+        },
+      })
+    </script>
+  </body>
+</html>

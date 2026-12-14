@@ -1,0 +1,41 @@
+stages:
+  - verify
+  - deploy
+
+default:
+  image: node:22-bookworm
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store/
+
+verify:
+  stage: verify
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@11.25.0 --activate
+    - pnpm config set store-dir .pnpm-store
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm build
+    - pnpm test
+    - pnpm docs:build
+
+trigger-jenkins-cd:
+  stage: deploy
+  image: curlimages/curl:8.12.1
+  needs:
+    - verify
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - ': "${JENKINS_BUILD_URL:?Set the Jenkins buildWithParameters URL in GitLab CI/CD variables}"'
+    - ': "${JENKINS_USER:?Set the Jenkins username in GitLab CI/CD variables}"'
+    - ': "${JENKINS_API_TOKEN:?Set the Jenkins API token in GitLab CI/CD variables}"'
+    - >-
+      curl --fail --silent --show-error --request POST
+      --user "$JENKINS_USER:$JENKINS_API_TOKEN"
+      --data-urlencode "SOURCE_COMMIT=$CI_COMMIT_SHA"
+      "$JENKINS_BUILD_URL"

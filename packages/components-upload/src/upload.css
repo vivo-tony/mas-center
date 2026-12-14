@@ -1,3 +1,5 @@
+@import '@mas/shared/tokens.css';
+
 .mas-upload__trigger {
   display: flex;
   align-items: center;

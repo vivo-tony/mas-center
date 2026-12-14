@@ -10,9 +10,10 @@ export default defineConfig({
   plugins: [react({ jsxRuntime: 'classic' })],
   resolve: {
     alias: {
+      '@mas/components-analyze': fileURLToPath(new URL('../components-analyze/src/index.ts', import.meta.url)),
       '@mas/components-button': fileURLToPath(new URL('../components-button/src/index.ts', import.meta.url)),
       '@mas/components-upload': fileURLToPath(new URL('../components-upload/src/index.ts', import.meta.url)),
-      '@mas/shared': fileURLToPath(new URL('../shared/src/index.ts', import.meta.url)),
+      '@mas/shared': fileURLToPath(new URL('../shared/src', import.meta.url)),
     },
   },
   build: {

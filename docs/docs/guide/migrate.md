@@ -30,12 +30,12 @@ pnpm new component table   # 生成 packages/components-table
 - 写 `src/demo.tsx`（就地 dev 自动收集渲染）。
 - 写 `docs/docs/components/<kebab>/index.md` + `demo/*.tsx`。
 
-## 5. 挂进总包 + 记版本
+## 5. 挂进总包 + 维护版本
 
-在 `packages/components-all/src/index.ts` 加一行 `export * from '@mas/components-table'`，然后：
+在 `packages/components-all/src/index.ts` 加一行 `export * from '@mas/components-table'`。需要发布时，在该组件包的 `package.json` 中更新自己的 `version`，然后指定包发布：
 
 ```bash
-pnpm version
+pnpm release -- @mas/components-table
 ```
 
-之后走正常发布，npm 与 CDN 双通道自动生效。
+每个包独立维护 SemVer 版本。若聚合包或内部依赖也有变化，分别更新相关包的版本并在发布命令中一并指定。Jenkins 会根据提交中的包版本变化自动选择发布目标。

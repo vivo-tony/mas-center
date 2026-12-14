@@ -3,7 +3,9 @@ import { cx } from '@mas/shared'
 import './button.css'
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** 按钮类型 */
   variant?: 'primary' | 'default' | 'danger'
+  /** 按钮尺寸 */
   size?: 'small' | 'medium' | 'large'
 }
 

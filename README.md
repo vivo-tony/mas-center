@@ -38,18 +38,20 @@ pnpm new component table   # 生成 packages/components-table
 ## 构建 / 发布
 
 ```bash
-pnpm build     # 按拓扑顺序构建所有包 → 各包 dist/
-pnpm version   # 所有包版本统一设为当前时间戳（YYYY.M.D-HHmmss）
-pnpm release   # 构建 + 发布到私有源
+pnpm build                                                # 按拓扑顺序构建所有包 → 各包 dist/
+pnpm release -- @mas/components-button                   # 手动发布指定包（需先设置好该包版本）
 ```
+
+GitLab CI 会执行依赖安装、全量构建、测试和文档构建；默认分支 CI 全部通过后会触发 Jenkins CD，并传入已验证的提交。Jenkins 会为源码有变化且没有手动改版本号的包自动升 patch，并只发布这些包，同时部署文档站和 CDN。npm 发布按依赖顺序逐包执行，已存在的精确版本会跳过，临时网络错误最多重试 3 次；失败后可用相同 CI 提交重跑。需要 minor/major 时，在对应包的 `package.json` 手动设置版本；Jenkins 会保留手动设置的版本。
+
+首次接入需在 GitLab CI/CD Variables 中配置 `JENKINS_BUILD_URL`（Jenkins `buildWithParameters` 地址）、`JENKINS_USER` 和 `JENKINS_API_TOKEN`，并将敏感变量设为 Masked/Protected。Jenkins job 需加载仓库根目录的 `Jenkinsfile`，并配置其中使用的 `git-credential`、`npm-token`、`deploy-ssh-key` 凭据及实际 GitLab、npm、部署服务器地址。
 
 ## 引用方式
 
 ```ts
-// 单包引用（按需，需额外引一次 token）
+// 单包引用（按需，样式已包含所需 token）
 import { Button } from '@mas/components-button'
 import '@mas/components-button/style.css'
-import '@mas/shared/tokens.css'
 
 // 总包引用（一键装全部，样式已含 token）
 import { Button } from '@mas/components-all'
@@ -60,5 +62,6 @@ import '@mas/components-all/style.css'
 
 - 每个组件包 `sideEffects: ["**/*.css"]`，其它包 `sideEffects: false`，保证 tree-shaking。
 - React/ReactDOM 始终是 `peerDependencies`；`@mas/shared` 是 `dependencies`，不打进各包产物。
-- 跨包引用用 `workspace:*`，发布时 `pnpm version` 自动替换成时间戳版本。
+- 每个包在自己的 `package.json` 中维护独立 SemVer 版本；发布前只更新需要发布的包。
+- 跨包引用用 `workspace:*`，pnpm 发布时会替换为依赖包当前的具体版本。
 - 各包 dev 页通过 alias 把 `@mas/shared` 直连源码，改地基也即时热更。

@@ -2,6 +2,24 @@ packages:
   - 'packages/*'
   - 'docs'
 
+# 公共依赖版本单一事实源：各包用 "catalog:" 引用，升级只改这里
+catalog:
+  react: ^18.3.1
+  react-dom: ^18.3.1
+  '@types/react': ^18.3.12
+  '@types/react-dom': ^18.3.1
+  typescript: ^5.6.3
+  vite: ^6.0.7
+  '@vitejs/plugin-react': ^4.3.4
+  vite-plugin-dts: ^4.3.0
+  tsup: ^8.3.5
+  dumi: ^2.4.50
+  jest: ^29.7.0
+  ts-jest: ^29.2.5
+  '@types/jest': ^29.5.14
+  jest-environment-jsdom: ^29.7.0
+  '@testing-library/react': ^16.1.0
+
 # pnpm 11 默认拦截依赖的 postinstall 脚本
 allowBuilds:
   esbuild: true          # tsup/vite 依赖，必须放行

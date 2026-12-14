@@ -11,11 +11,11 @@
     "@mas/components-button": "workspace:*",
     "@mas/components-upload": "workspace:*",
     "@mas/shared": "workspace:*",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "dumi": "^2.4.50",
-    "typescript": "^5.6.3"
+    "dumi": "catalog:",
+    "typescript": "catalog:"
   }
 }

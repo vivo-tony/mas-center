@@ -1,3 +1,5 @@
+@import '@mas/shared/tokens.css';
+
 .mas-btn {
   border: 1px solid transparent;
   border-radius: var(--mas-radius-medium);

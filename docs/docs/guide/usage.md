@@ -16,8 +16,7 @@ import '@mas/components-all/style.css'      // 聚合样式（含 token）
 
 // ② 单包按需引用（配合 tree-shaking，只打包用到的）
 import { Button } from '@mas/components-button'
-import '@mas/components-button/style.css'
-import '@mas/shared/tokens.css'         // token 变量只需引一次
+import '@mas/components-button/style.css' // 包含组件样式和所需 token
 ```
 
 ## CDN 引用（script 标签）

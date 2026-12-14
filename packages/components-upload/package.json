@@ -22,8 +22,9 @@
   "sideEffects": ["**/*.css"],
   "files": ["dist"],
   "scripts": {
-    "build": "vite build",
-    "dev": "vite --config vite.demo.config.ts"
+    "build": "vite build && vite build --config vite.umd.config.ts",
+    "dev": "vite --config vite.demo.config.ts",
+    "test": "jest --runInBand"
   },
   "dependencies": {
     "@mas/shared": "workspace:*"
@@ -40,13 +41,18 @@
     "access": "restricted"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "typescript": "^5.6.3",
-    "vite": "^6.0.7",
-    "vite-plugin-dts": "^4.3.0"
+    "@testing-library/react": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "jest": "catalog:",
+    "jest-environment-jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "ts-jest": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:"
   }
 }
