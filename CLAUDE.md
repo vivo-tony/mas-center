@@ -18,3 +18,6 @@ pnpm monorepo 组件库：`packages/*` 为各组件包，`docs` 为文档站，`
 4. 提交信息与 PR 描述末尾按系统约定附上 Claude Code 署名。
 
 注意：`.claude/settings.local.json` 中有 `PreToolUse` 钩子，会在 `git commit` 前强制重跑 `pnpm build`，失败即拦截，作为兜底。
+
+
+测试提交代码
